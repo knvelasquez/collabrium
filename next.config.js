@@ -30,6 +30,16 @@ const nextConfig = {
     return config;
   },
 
+  skipTrailingSlashRedirect: true, // necesario para socket.io
+
+  async rewrites() {
+    const server = process.env.SERVER_API_URL || 'http://localhost:3001';
+    return [
+      { source: '/backend/:path*', destination: `${server}/:path*` },
+      { source: '/socket.io/', destination: `${server}/socket.io/` },
+    ];
+  },
+
   async headers() {
     // Evita forzar 'no-store' a los assets estáticos internos de Next.js (_next/static)
     if (isDev) {

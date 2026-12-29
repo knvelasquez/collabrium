@@ -14,6 +14,14 @@ COPY . .
 
 ENV NEXT_TELEMETRY_DISABLED=1
 
+# Se fijan al construir la imagen
+ARG NEXT_PUBLIC_API_URL=https://katharine-showerproof-noninstinctively.ngrok-free.dev/backend
+ARG NEXT_PUBLIC_SOCKET_URL=https://katharine-showerproof-noninstinctively.ngrok-free.dev
+ARG SERVER_API_URL=http://collabrium-server:3001
+ENV NEXT_PUBLIC_API_URL=$NEXT_PUBLIC_API_URL
+ENV NEXT_PUBLIC_SOCKET_URL=$NEXT_PUBLIC_SOCKET_URL
+ENV SERVER_API_URL=$SERVER_API_URL
+
 RUN npm run build
 
 # 3. Imagen final (Runner - Standalone)
