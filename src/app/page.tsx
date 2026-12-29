@@ -97,7 +97,7 @@ export default function Home() {
 
       <header className="mx-auto flex max-w-3xl flex-col items-center gap-6 px-6 pb-20 pt-16 text-center">
         <span className="rounded-full bg-indigo-100 px-3 py-1 text-xs font-semibold text-indigo-700">Retrospectivas en tiempo real</span>
-        <h1 className="text-4xl font-extrabold tracking-tight sm:text-5xl">Retros de equipo que sí terminan en acciones</h1>
+        <h1 className="text-4xl font-extrabold tracking-tight sm:text-5xl">Retros de equipo que sí terminan en accion</h1>
         <p className="max-w-xl text-lg text-gray-600">
           Un tablero colaborativo para escribir, votar y agrupar ideas juntos, y salir con tareas claras. Pruébalo en 5 minutos, sin registrarte.
         </p>
