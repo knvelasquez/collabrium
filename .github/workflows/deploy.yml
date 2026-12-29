@@ -3,7 +3,7 @@ name: Build and Push to Docker Hub
 on:
   push:
     branches:
-      - main
+      - master
 
 env:
   IMAGE_NAME: collabrium # En collabrium-server cámbialo por: collabrium-server
