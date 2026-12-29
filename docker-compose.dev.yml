@@ -1,0 +1,18 @@
+services:
+  collabrium:
+    build:
+      context: .
+      dockerfile: Dockerfile.dev # <- Apuntamos al nuevo archivo
+    container_name: collabrium-dev # Le cambiamos el nombre para no confundirlo
+    ports:
+      - "3000:3000"
+      - "9229:9229" # <- NUEVO: Puerto para el debugger
+    environment:
+      - NODE_ENV=development
+      - WATCHPACK_POLLING=true
+      - NODE_OPTIONS=--inspect=0.0.0.0:9229 # <- NUEVO: Activa el modo debug en Node
+    volumes:
+      - .:/app
+      - /app/node_modules
+      - /app/.next
+    command: npm run dev

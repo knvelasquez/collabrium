@@ -1,0 +1,26 @@
+FROM node:20-slim
+
+WORKDIR /app
+
+# Herramientas de compilación básicas por si Tailwind/Next compilan módulos nativos
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    python3 \
+    make \
+    g++ \
+    && rm -rf /var/lib/apt/lists/*
+
+# Copiamos solo los archivos de dependencias para aprovechar la caché
+COPY package.json ./
+
+# Instalación limpia en el entorno Debian/Linux
+RUN npm install
+
+COPY . .
+
+# Nota: No hacemos "COPY . ." porque el código vivo 
+# se inyectará mediante los volúmenes del docker-compose.dev.yml
+
+EXPOSE 3000
+
+# El comando nativo para levantar Next.js en desarrollo
+CMD ["npm", "run", "dev"]

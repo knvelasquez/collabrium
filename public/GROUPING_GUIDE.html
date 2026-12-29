@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>📦 Guía de Agrupación de Notas</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 40px 20px;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+        h1 {
+            color: #667eea;
+            font-size: 48px;
+            margin-bottom: 10px;
+            text-align: center;
+        }
+        .subtitle {
+            text-align: center;
+            color: #666;
+            font-size: 18px;
+            margin-bottom: 40px;
+        }
+        .feature-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 25px;
+            margin: 30px 0;
+        }
+        .feature-card {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            transition: transform 0.3s;
+        }
+        .feature-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+        }
+        .feature-icon {
+            font-size: 48px;
+            margin-bottom: 15px;
+        }
+        .feature-title {
+            font-size: 22px;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 10px;
+        }
+        .feature-desc {
+            color: #666;
+            line-height: 1.6;
+            font-size: 15px;
+        }
+        .how-to {
+            background: #fff3cd;
+            border-left: 4px solid #ffc107;
+            padding: 15px 20px;
+            margin: 15px 0;
+            border-radius: 8px;
+        }
+        .how-to-title {
+            font-weight: bold;
+            color: #856404;
+            margin-bottom: 8px;
+        }
+        .step-list {
+            margin-left: 20px;
+            color: #856404;
+        }
+        .step-list li {
+            margin: 5px 0;
+        }
+        .visual-example {
+            background: #e3f2fd;
+            border-radius: 12px;
+            padding: 30px;
+            margin: 30px 0;
+            text-align: center;
+        }
+        .note-demo {
+            display: inline-block;
+            background: #ffd54f;
+            padding: 15px 25px;
+            border-radius: 10px;
+            margin: 10px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+            font-weight: bold;
+            cursor: move;
+        }
+        .group-demo {
+            display: inline-block;
+            background: linear-gradient(135deg, #e1bee7 0%, #ce93d8 100%);
+            padding: 20px 30px;
+            border-radius: 15px;
+            margin: 10px;
+            border: 3px solid #9c27b0;
+            min-width: 250px;
+        }
+        .arrow {
+            font-size: 36px;
+            color: #667eea;
+            margin: 0 20px;
+        }
+        .tip-box {
+            background: #d4edda;
+            border-left: 4px solid #28a745;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 8px;
+        }
+        .tip-title {
+            font-weight: bold;
+            color: #155724;
+            font-size: 18px;
+            margin-bottom: 10px;
+        }
+        .keyboard-shortcut {
+            background: #333;
+            color: white;
+            padding: 5px 10px;
+            border-radius: 5px;
+            font-family: monospace;
+            display: inline-block;
+            margin: 0 5px;
+        }
+        .demo-link {
+            text-align: center;
+            margin-top: 40px;
+        }
+        .demo-button {
+            background: #667eea;
+            color: white;
+            padding: 20px 40px;
+            border-radius: 50px;
+            font-size: 20px;
+            font-weight: bold;
+            text-decoration: none;
+            display: inline-block;
+            box-shadow: 0 8px 20px rgba(102,126,234,0.4);
+            transition: all 0.3s;
+        }
+        .demo-button:hover {
+            background: #5568d3;
+            transform: scale(1.05);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>📦 Guía de Agrupación de Notas</h1>
+        <p class="subtitle">Todas las funcionalidades para organizar tus notas</p>
+
+        <div class="feature-grid">
+            <div class="feature-card">
+                <div class="feature-icon">🎯</div>
+                <div class="feature-title">Crear Grupos</div>
+                <div class="feature-desc">
+                    Arrastra una nota sobre otra en la misma columna para crear automáticamente un grupo con título generado por IA.
+                </div>
+                <div class="how-to">
+                    <div class="how-to-title">📝 Cómo hacerlo:</div>
+                    <ol class="step-list">
+                        <li>Arrastra una nota</li>
+                        <li>Suéltala sobre otra nota</li>
+                        <li>¡Grupo creado! 🎉</li>
+                    </ol>
+                </div>
+            </div>
+
+            <div class="feature-card">
+                <div class="feature-icon">✏️</div>
+                <div class="feature-title">Cambiar Nombre</div>
+                <div class="feature-desc">
+                    Haz clic en el título de cualquier grupo para editarlo. Los cambios se guardan automáticamente.
+                </div>
+                <div class="how-to">
+                    <div class="how-to-title">📝 Cómo hacerlo:</div>
+                    <ol class="step-list">
+                        <li>Haz clic en el título</li>
+                        <li>Escribe el nuevo nombre</li>
+                        <li>¡Listo! ✓</li>
+                    </ol>
+                </div>
+            </div>
+
+            <div class="feature-card">
+                <div class="feature-icon">➕</div>
+                <div class="feature-title">Agregar a Grupos</div>
+                <div class="feature-desc">
+                    Arrastra notas individuales o de otros grupos para agregarlas a un grupo existente.
+                </div>
+                <div class="how-to">
+                    <div class="how-to-title">📝 Cómo hacerlo:</div>
+                    <ol class="step-list">
+                        <li>Arrastra una nota</li>
+                        <li>Suéltala sobre un grupo</li>
+                        <li>Se agrega automáticamente</li>
+                    </ol>
+                </div>
+            </div>
+
+            <div class="feature-card">
+                <div class="feature-icon">↗️</div>
+                <div class="feature-title">Sacar del Grupo</div>
+                <div class="feature-desc">
+                    Haz hover sobre una nota en un grupo para ver el botón ↗️. Haz clic para sacarla del grupo.
+                </div>
+                <div class="how-to">
+                    <div class="how-to-title">📝 Cómo hacerlo:</div>
+                    <ol class="step-list">
+                        <li>Hover sobre la nota</li>
+                        <li>Clic en botón ↗️</li>
+                        <li>Nota liberada</li>
+                    </ol>
+                </div>
+            </div>
+
+            <div class="feature-card">
+                <div class="feature-icon">💥</div>
+                <div class="feature-title">Desagrupar Todo</div>
+                <div class="feature-desc">
+                    Usa el botón "Desagrupar" para liberar todas las notas de un grupo de una vez.
+                </div>
+                <div class="how-to">
+                    <div class="how-to-title">📝 Cómo hacerlo:</div>
+                    <ol class="step-list">
+                        <li>Encuentra el grupo</li>
+                        <li>Clic en "Desagrupar"</li>
+                        <li>Todas las notas libres</li>
+                    </ol>
+                </div>
+            </div>
+
+            <div class="feature-card">
+                <div class="feature-icon">✨</div>
+                <div class="feature-title">IA Auto-Grupar</div>
+                <div class="feature-desc">
+                    La IA analiza el contenido y agrupa automáticamente notas similares con títulos inteligentes.
+                </div>
+                <div class="how-to">
+                    <div class="how-to-title">📝 Características:</div>
+                    <ul class="step-list">
+                        <li>Análisis de similitud</li>
+                        <li>Detección de temas</li>
+                        <li>Títulos automáticos</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="visual-example">
+            <h2 style="color: #1976d2; margin-bottom: 20px;">🎨 Ejemplo Visual</h2>
+            <div style="display: flex; align-items: center; justify-content: center; flex-wrap: wrap;">
+                <div class="note-demo">📝 Nota 1</div>
+                <span class="arrow">+</span>
+                <div class="note-demo">📝 Nota 2</div>
+                <span class="arrow">→</span>
+                <div class="group-demo">
+                    📦 <strong>Grupo: Tareas</strong><br>
+                    <small style="color: #666;">2 notas</small>
+                </div>
+            </div>
+            <p style="margin-top: 20px; color: #666;">Arrastra una nota sobre otra para crear un grupo</p>
+        </div>
+
+        <div class="tip-box">
+            <div class="tip-title">💡 Tips y Trucos</div>
+            <ul style="margin-left: 20px; color: #155724;">
+                <li><strong>Grupos inteligentes:</strong> El título se genera automáticamente basado en el contenido</li>
+                <li><strong>Auto-limpieza:</strong> Grupos con 0-1 notas se eliminan/desagrupan automáticamente</li>
+                <li><strong>Drag between groups:</strong> Puedes mover notas entre grupos arrastrando</li>
+                <li><strong>Visual feedback:</strong> Anillo morado = agrupación, Verde = mover columna</li>
+                <li><strong>Ícono diferenciado:</strong> 📦 = Manual, ✨ = Auto-generado por IA</li>
+            </ul>
+        </div>
+
+        <div class="tip-box" style="background: #fff3cd; border-left-color: #ffc107;">
+            <div class="tip-title" style="color: #856404;">⚡ Atajos Visuales</div>
+            <ul style="margin-left: 20px; color: #856404;">
+                <li><strong>Anillo Morado:</strong> Se va a agrupar</li>
+                <li><strong>Anillo Verde:</strong> Se va a mover a otra columna</li>
+                <li><strong>Opacidad 50%:</strong> Nota siendo arrastrada</li>
+                <li><strong>Botón ↗️:</strong> Aparece al hover sobre nota en grupo</li>
+                <li><strong>Borde resaltado:</strong> Grupo listo para recibir nota</li>
+            </ul>
+        </div>
+
+        <div class="demo-link">
+            <a href="http://localhost:3000/room-plan1" class="demo-button">
+                🚀 Abrir la Aplicación y Probar
+            </a>
+            <p style="margin-top: 20px; color: #666;">
+                Todas las funcionalidades están listas y funcionando
+            </p>
+        </div>
+    </div>
+</body>
+</html>
