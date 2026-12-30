@@ -2,59 +2,242 @@ name: Build and Push to Docker Hub
 
 on:
   push:
-    branches:
-      - master
+    tags:
+      - "prod-*"
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: "Production tag, for example prod-1.0.1"
+        required: false
+        type: string
+        default: ""
 
 env:
-  IMAGE_NAME: collabrium # En collabrium-server cámbialo por: collabrium-server
+  IMAGE_NAME: collabrium
 
 jobs:
   build-and-push:
+    name: Build and push frontend
     runs-on: ubuntu-latest
+    outputs:
+      release_tag: ${{ steps.release.outputs.release_tag }}
+      image_tag: ${{ steps.release.outputs.image_tag }}
 
     steps:
-      - name: Descargar código
+      - name: Checkout frontend
         uses: actions/checkout@v4
 
-      - name: Iniciar sesión en Docker Hub
+      - name: Resolve release tag
+        id: release
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          GITHUB_REF_NAME: ${{ github.ref_name }}
+          RELEASE_TAG: ${{ inputs.release_tag }}
+        run: |
+          if [ "$EVENT_NAME" = "push" ]; then
+            release_tag="$GITHUB_REF_NAME"
+          else
+            release_tag="$RELEASE_TAG"
+          fi
+
+          if [[ "$release_tag" =~ ^prod-[0-9]+\.[0-9]+\.[0-9]+([.-][0-9A-Za-z.-]+)?$ ]]; then
+            image_tag="${release_tag#prod-}"
+            echo "release_tag=$release_tag" >> "$GITHUB_OUTPUT"
+            echo "image_tag=$image_tag" >> "$GITHUB_OUTPUT"
+          else
+            echo "::error::Invalid release tag '$release_tag'. Use prod-MAJOR.MINOR.PATCH (for example prod-1.0.1)"
+            exit 1
+          fi
+
+      - name: Set package version
+        env:
+          IMAGE_TAG: ${{ steps.release.outputs.image_tag }}
+        run: |
+          python3 - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+
+          package_file = Path("package.json")
+          package = json.loads(package_file.read_text(encoding="utf-8"))
+          package["version"] = os.environ["IMAGE_TAG"]
+          package_file.write_text(json.dumps(package, indent=2) + "\n", encoding="utf-8")
+          PY
+
+      - name: Login to Docker Hub
         uses: docker/login-action@v3
         with:
           username: ${{ secrets.DOCKERHUB_USERNAME }}
           password: ${{ secrets.DOCKERHUB_TOKEN }}
 
-      - name: Configurar Docker Buildx
+      - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v3
 
-      - name: Compilar y subir imagen
+      - name: Build and push Docker image
         uses: docker/build-push-action@v5
         with:
           context: .
           file: ./Dockerfile.prod
           push: true
           tags: |
+            ${{ secrets.DOCKERHUB_USERNAME }}/${{ env.IMAGE_NAME }}:${{ steps.release.outputs.image_tag }}
             ${{ secrets.DOCKERHUB_USERNAME }}/${{ env.IMAGE_NAME }}:latest
-            ${{ secrets.DOCKERHUB_USERNAME }}/${{ env.IMAGE_NAME }}:${{ github.sha }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
           build-args: |
-            NEXT_PUBLIC_API_URL=https://katharine-showerproof-noninstinctively.ngrok-free.dev/backend
-            NEXT_PUBLIC_SOCKET_URL=https://katharine-showerproof-noninstinctively.ngrok-free.dev/backend
+            NEXT_PUBLIC_API_URL=${{ secrets.PUBLIC_API_URL }}
+            NEXT_PUBLIC_SOCKET_URL=${{ secrets.PUBLIC_API_URL }}
+            SERVER_API_URL=http://collabrium-server:3001
 
   deploy:
     needs: build-and-push
     runs-on: ubuntu-latest
 
     steps:
-      - name: Conectar a Tailscale
+      - name: Resolve deployment release
+        id: deploy
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          GITHUB_REF_NAME: ${{ github.ref_name }}
+          RELEASE_TAG: ${{ inputs.release_tag }}
+          SSH_USER: ${{ secrets.SSH_USER }}
+          DEPLOY_PATH: ${{ secrets.DEPLOY_PATH }}
+          TAILSCALE_IP: ${{ secrets.TAILSCALE_IP }}
+        run: |
+          if [ "$EVENT_NAME" = "push" ]; then
+            release_tag="$GITHUB_REF_NAME"
+          else
+            release_tag="$RELEASE_TAG"
+          fi
+
+          if [[ ! "$release_tag" =~ ^prod-[0-9]+\.[0-9]+\.[0-9]+([.-][0-9A-Za-z.-]+)?$ ]]; then
+            echo "::error::Invalid release tag '$release_tag'"
+            exit 1
+          fi
+
+          if [ -z "$SSH_USER" ] || [ -z "$TAILSCALE_IP" ]; then
+            echo "::error::Missing required secret: SSH_USER or TAILSCALE_IP"
+            exit 1
+          fi
+
+          python3 - <<'PY'
+          import os
+          import re
+          from pathlib import Path
+
+          ssh_user = os.environ["SSH_USER"].strip()
+          release_tag = os.environ["RELEASE_TAG"] if os.environ["EVENT_NAME"] == "workflow_dispatch" else os.environ["GITHUB_REF_NAME"]
+          deploy_path = os.environ.get("DEPLOY_PATH", "").strip()
+
+          if not deploy_path:
+              deploy_path = "/home/USER/IdeaProjects/collabrium/img"
+
+          deploy_path = deploy_path.replace("${SSH_USER}", ssh_user)
+          deploy_path = deploy_path.replace("$SSH_USER", ssh_user)
+          deploy_path = deploy_path.replace("{{SSH_USER}}", ssh_user)
+          if deploy_path.startswith("/home/USER/"):
+              deploy_path = f"/home/{ssh_user}/{deploy_path[len('/home/USER/'):]}"
+
+          deploy_path = re.sub(r"/prod-[^/]+$", "", deploy_path.rstrip("/"))
+
+          if not deploy_path.startswith("/") or "'" in deploy_path or "\n" in deploy_path:
+              print("::error::DEPLOY_PATH must resolve to an absolute, safe path")
+              raise SystemExit(1)
+
+          with Path(os.environ["GITHUB_OUTPUT"]).open("a", encoding="utf-8") as output:
+              output.write(f"release_tag={release_tag}\n")
+              output.write(f"image_tag={release_tag.removeprefix('prod-')}\n")
+              output.write(f"deploy_path={deploy_path}\n")
+          PY
+
+      - name: Connect runner to Tailscale
         uses: tailscale/github-action@v3
         with:
           authkey: ${{ secrets.TAILSCALE_AUTHKEY }}
 
-      - name: Actualizar y levantar contenedor
+      - name: Configure SSH
+        env:
+          VPS_SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
         run: |
-          ssh -o StrictHostKeyChecking=no ${{ secrets.SSH_USER }}@${{ secrets.TAILSCALE_IP }} "
-            cd ~/collabrium-prod &&
-            docker compose pull collabrium &&
-            docker compose up -d collabrium &&
+          mkdir -p ~/.ssh
+          chmod 700 ~/.ssh
+          if [ -n "$VPS_SSH_KEY" ]; then
+            printf '%s\n' "$VPS_SSH_KEY" > ~/.ssh/deploy_key
+            chmod 600 ~/.ssh/deploy_key
+            cat >> ~/.ssh/config <<'EOF'
+          Host *
+            IdentityFile ~/.ssh/deploy_key
+            StrictHostKeyChecking=no
+            UserKnownHostsFile=/dev/null
+          EOF
+          fi
+
+      - name: Deploy frontend container
+        env:
+          TAILSCALE_IP: ${{ secrets.TAILSCALE_IP }}
+          SSH_USER: ${{ secrets.SSH_USER }}
+          DEPLOY_PATH: ${{ steps.deploy.outputs.deploy_path }}
+          IMAGE_TAG: ${{ steps.deploy.outputs.image_tag }}
+          DOCKERHUB_USERNAME: ${{ secrets.DOCKERHUB_USERNAME }}
+        run: |
+          ssh -o StrictHostKeyChecking=no "$SSH_USER@$TAILSCALE_IP" \
+            "DEPLOY_PATH='$DEPLOY_PATH' IMAGE_TAG='$IMAGE_TAG' DOCKERHUB_USERNAME='$DOCKERHUB_USERNAME' SSH_USER='$SSH_USER' bash -s" <<'REMOTE'
+            set -eu
+            mkdir -p "$DEPLOY_PATH"
+            cd "$DEPLOY_PATH"
+
+            docker pull "$DOCKERHUB_USERNAME/collabrium:$IMAGE_TAG"
+
+            compose_dir=""
+            for candidate in \
+              "$DEPLOY_PATH" \
+              "/home/$SSH_USER/IdeaProjects/collabrium" \
+              "/home/$SSH_USER/collabrium-prod-v3"; do
+              if [ -f "$candidate/docker-compose.yml" ]; then
+                compose_dir="$candidate"
+                break
+              fi
+            done
+
+            if [ -z "$compose_dir" ]; then
+              compose_dir="$(find /home/$SSH_USER -maxdepth 5 -type f -name docker-compose.yml -exec grep -l 'collabrium:' {} + 2>/dev/null | head -n 1)"
+              if [ -n "$compose_dir" ]; then
+                compose_dir="$(dirname "$compose_dir")"
+              fi
+            fi
+
+            if [ -n "$compose_dir" ]; then
+              cd "$compose_dir"
+              if [ -f .env ]; then
+                sed -i '/^COLLABRIUM_TAG=/d' .env
+                printf 'COLLABRIUM_TAG=%s\n' "$IMAGE_TAG" >> .env
+                chmod 600 .env
+              else
+                printf 'COLLABRIUM_TAG=%s\n' "$IMAGE_TAG" > .env
+                chmod 600 .env
+              fi
+              docker compose pull collabrium
+              docker compose up -d collabrium
+            else
+              docker rm -f collabrium >/dev/null 2>&1 || true
+              network=""
+              if docker inspect collabrium-server >/dev/null 2>&1; then
+                network="$(docker inspect -f '{{range $name, $_ := .NetworkSettings.Networks}}{{$name}}{{end}}' collabrium-server)"
+              fi
+
+              network_args=()
+              if [ -n "$network" ]; then
+                network_args+=(--network "$network")
+              fi
+
+              docker run -d \
+                --name collabrium \
+                --restart unless-stopped \
+                -p 3000:3000 \
+                "${network_args[@]}" \
+                "$DOCKERHUB_USERNAME/collabrium:$IMAGE_TAG"
+            fi
+
             docker image prune -f
-          "
+            docker ps --filter name=collabrium
+          REMOTE
